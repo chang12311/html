@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>欢迎访问</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #fff;
+      color: #333;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 24px;
+      border-radius: 18px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .desc {
+      font-size: 14px;
+      color: #888;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #111;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .footer {
+      margin-top: 28px;
+      font-size: 12px;
+      color: #bbb;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">🎮</div>
+    <h1 id="title">欢迎访问</h1>
+    <p class="desc" id="desc">正在跳转，请稍候...</p>
+    <button class="btn" id="enterBtn" type="button" style="display:none">立即进入</button>
+    <p class="footer" id="manualTip" style="display:none">若未自动跳转，请 <a id="manualLink" href="#">点击这里</a></p>
+  </div>
+
+  <script>
+    // ========== 在这里修改配置 ==========
+    var CONFIG = {
+      title: "欢迎访问",
+      desc: "正在跳转，请稍候...",
+      btnText: "立即进入",
+      storageKey: "jump_counter_v1",
+      autoJump: true,
+      links: [
+        "https://bin.vkocc.cn/h5",
+        "https://ds.izjeitw.cn/h5"
+      ]
+    };
+    // ===================================
+
+    var allowedProtocols = ["https:", "http:"];
+
+    function isSafeUrl(url) {
+      try {
+        var parsed = new URL(url);
+        return allowedProtocols.indexOf(parsed.protocol) !== -1;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getSafeLinks(links) {
+      return links.filter(isSafeUrl);
+    }
+
+    function getNextUrl(links) {
+      var key = CONFIG.storageKey;
+      var count = parseInt(localStorage.getItem(key) || "0", 10);
+      if (isNaN(count) || count < 0) count = 0;
+
+      var index = count % links.length;
+      localStorage.setItem(key, String(count + 1));
+
+      return links[index];
+    }
+
+    document.getElementById("title").textContent = CONFIG.title;
+    document.getElementById("desc").textContent = CONFIG.desc;
+
+    function jump() {
+      var links = getSafeLinks(CONFIG.links);
+
+      if (links.length === 0) {
+        document.getElementById("desc").textContent = "跳转地址未配置";
+        return;
+      }
+
+      var target = getNextUrl(links);
+      document.getElementById("manualLink").href = target;
+      document.getElementById("manualTip").style.display = "block";
+      window.location.replace(target);
+    }
+
+    if (CONFIG.autoJump) {
+      jump();
+    } else {
+      document.getElementById("enterBtn").style.display = "block";
+      document.getElementById("enterBtn").textContent = CONFIG.btnText;
+      document.getElementById("enterBtn").addEventListener("click", jump);
+    }
+  </script>
+</body>
+</html>
